@@ -30,7 +30,9 @@ Quelles sont les questions à choix multiples du questionnaire Q000001 ?
 Donner le numéro de question et le libellé.
 ==============================================================================
 */
-
+SELECT noq, libelle
+FROM question
+WHERE idq = 'Q000001' and typeq = 'QCM';
 
 /*
 ==============================================================================
@@ -39,10 +41,9 @@ Combien y a-t-il de questions dans le questionnaire Q000001 ?
 Donner le nombre.
 ==============================================================================
 */
-SELECT COUNT(*)
+SELECT typeq
 FROM Question
-WHERE idQ = 'Q000001'
-;
+WHERE idQ = 'Q000001';
 
 /*
 ==============================================================================
@@ -51,7 +52,9 @@ Combien y a-t-il eu de questionnaires saisissables entre le 18 et le 23 aout 201
 Donner le nombre.
 ==============================================================================
 */
-
+SELECT count(*)
+FROM questionnaire
+WHERE datedebut >= DATE('2015-08-18') AND datedebut <= DATE('2015-08-23');
 
 /*
 ==============================================================================
@@ -60,7 +63,10 @@ Quel est l’inventaire des réponses à la question 6 du questionnaire Q000001 
 Donner la matricule du répondant et le texte des réponses.
 ==============================================================================
 */
-
+SELECT matricule, description
+FROM rcm
+INNER JOIN choixqcm USING (idq, noq, nochoix)
+WHERE idq = 'Q000001' AND noq = 6;
 
 /*
 ==============================================================================
@@ -69,7 +75,10 @@ Quel est l’inventaire des réponses à la question 8 du questionnaire Q000001 
 Donner la matricule du répondant et le texte des réponses.
 ==============================================================================
 */
-
+SELECT matricule, description
+FROM rcm
+INNER JOIN choixqcm USING (idq, noq, nochoix)
+WHERE idq = 'Q000001' AND noq = 8 AND description != 'Non';
 
 /*
 ==============================================================================
@@ -80,7 +89,10 @@ Donner la matricule, la date de saisie, le numéro du questionnaire et la date
 limite prescrite par le questionnaire.
 ==============================================================================
 */
-
+SELECT matricule, datereponse, idq, datefin
+FROM formulaire
+INNER JOIN questionnaire USING (idq)
+WHERE datefin < datereponse;
 
 /*
 ==============================================================================
@@ -89,7 +101,17 @@ Quels sont les répondants qui ont répondu aux deux questionnaires Q000001 et Q
 Donner le nom, le prénom et le matricule.
 ==============================================================================
 */
-
+WITH etuQ12 AS (
+    SELECT matricule
+    FROM formulaire
+    WHERE idq = 'Q000001'
+    INTERSECT
+    SELECT matricule
+    FROM formulaire
+    WHERE idq = 'Q000002')
+SELECT nom, prenom, matricule
+FROM etuQ12
+INNER JOIN repondant USING (matricule);
 
 /*
 ==============================================================================
@@ -98,7 +120,9 @@ Quels sont les répondants qui sont des homonymes (même nom et même prénom) ?
 Donner le nom, le prénom ainsi que le matricule et le courriel de chacun.
 ==============================================================================
 */
-
+SELECT r1.nom, r1.prenom, r1.matricule, r1.courriel
+FROM repondant AS r1, repondant AS r2
+WHERE r1.nom = r2.nom AND r1.prenom = r2.prenom AND r1.matricule != r2.matricule;
 
 /*
 ==============================================================================
@@ -107,7 +131,23 @@ Sur la base des réponses au questionnaire Q000001, calculer le ratio de répond
 du groupe 01 par rapport à ceux du groupe 02 ?
 ==============================================================================
 */
-
+WITH groupe1 AS (
+    SELECT matricule
+    FROM rcm
+    INNER JOIN choixqcm USING (idq, noq, nochoix)
+    WHERE idq = 'Q000001' AND description = '1'
+    ),
+groupe2 AS (
+    SELECT matricule
+    FROM rcm
+    INNER JOIN choixqcm USING (idq, noq, nochoix)
+    WHERE idq = 'Q000001' AND description = '2'
+    )
+SELECT CASE WHEN count(groupe2) = 0
+    THEN NULL
+    ELSE count(groupe1)/count(groupe2)
+    END
+FROM groupe1, groupe2;
 
 /*
 ==============================================================================
@@ -117,7 +157,27 @@ et qui ont répondu « Oui » à la question « Q3 — Connaissez-vous le langag
 du questionnaire Q000001 ? Donner le nom, le prénom, et la formation antérieure du répondant.
 ==============================================================================
 */
+WITH gensInformatique AS (
+    SELECT matricule, description
+    FROM rcm
+    INNER JOIN choixqcm USING (idq, noq, nochoix)
+    WHERE noq = 6 AND description IN ('DEC en technique en informatique', 'DEC en science informatique et mathématiques')
+    INTERSECT
+    SELECT matricule, description
+    FROM rcm
+    INNER JOIN choixqcm USING (idq, noq, nochoix)
+    INNER JOIN question USING (idq, noq)
+    WHERE idq = 'Q000001' AND description = 'Oui' AND libelle = 'Q3 - Connaissez-vous le langage SQL?'
+    ),
+pourcentage AS (
+    SELECT count(gensInformatique.matricule)/count(repondant.matricule)*100 AS Pourcentage, repondant.matricule
+    FROM repondant, gensInformatique
+    GROUP BY repondant.matricule
 
+)
+SELECT nom, prenom, description
+FROM gensInformatique, pourcentage
+INNER JOIN repondant USING (matricule);
 
 /*
 ==============================================================================
@@ -126,7 +186,21 @@ Quelle est la période durant laquelle il y a eu le plus grand nombre de répond
 entre le 15 et le 20 aout 2015 ou entre le 20 et 28 aout 2015 ?
 ==============================================================================
 */
-
+WITH repondant1520 AS (
+    SELECT matricule
+    FROM formulaire
+    WHERE datereponse > DATE('2015-08-15') AND datereponse < DATE('2015-08-20')
+    ),
+    repondant2028 AS (
+        SELECT matricule
+        FROM formulaire
+        WHERE datereponse > DATE('2015-08-20') AND datereponse < DATE('2015-08-28')
+    )
+SELECT CASE WHEN count(repondant2028.matricule) < count(repondant1520.matricule)
+THEN 'plus grand nombre de répondants entre le 15 et le 20 aout 2015'
+ELSE 'plus grand nombre de répondants entre le 20 et 28 aout 2015'
+END AS plusDeRépondant
+FROM repondant1520, repondant2028;
 
 /*
 ==============================================================================
@@ -148,7 +222,50 @@ Question  Choix   Note
 2	        4	       0
 ==============================================================================
 */
-
+WITH listeNotesQ1 AS (
+    SELECT matricule, CASE
+        WHEN nochoix = 1
+        THEN -5
+        WHEN nochoix = 2
+        THEN 0
+        WHEN nochoix = 3
+        THEN 5
+        WHEN nochoix = 4
+        THEN 10
+        END AS resultat
+    FROM rcm
+    WHERE idq = 'Q000002' AND noq = 1
+),
+listeNoteQ2 AS (
+    SELECT matricule, CASE
+            WHEN nochoix = 1
+             THEN 0
+            WHEN nochoix = 2
+             THEN 10
+            WHEN nochoix = 3
+             THEN 5
+            WHEN nochoix = 4
+             THEN 0
+        END AS resultat
+    FROM rcm
+    WHERE idq = 'Q000002' AND noq = 2
+    ),
+resultatEtudiant AS (
+    SELECT listeNotesQ1.matricule, SUM(listeNotesQ1.resultat)+SUM(listeNoteQ2.resultat) AS Resultat, CASE
+        WHEN SUM(listeNotesQ1.resultat)+SUM(listeNoteQ2.resultat) > 9
+        THEN 'Réussi'
+        ELSE 'Échec'
+        END AS Mention
+    FROM listeNotesQ1, listeNoteQ2
+    GROUP BY listeNotesQ1.matricule
+)
+SELECT nom, prenom, resultatEtudiant.matricule, resultatEtudiant.Resultat, CASE
+    WHEN resultatEtudiant.Resultat > 9
+    THEN 'Réussi'
+    ELSE 'Échec'
+    END AS Mention
+FROM resultatEtudiant
+INNER JOIN repondant USING (matricule);
 /*
 ============================================================================== Z
 .Contributeurs :
