@@ -42,6 +42,7 @@ WITH dateReponse AS (
 )
 UPDATE reponse
 SET saisie = to_timestamp(extract(EPOCH FROM dateReponse.datereponse) + 43200)
+FROM dateReponse
 WHERE saisie IS NULL;
 
 ALTER TABLE formulaire
