@@ -55,3 +55,114 @@ CREATE DOMAIN Telephone
         CHECK (
             VALUE SIMILAR TO '[0-9]{10}'
             );
+
+CREATE DOMAIN ID
+    CHAR(7)
+    CONSTRAINT ID_Inv
+        CHECK (
+            VALUE SIMILAR TO '[CPTLE][0-9]{6}'
+            );
+
+CREATE TABLE Client
+    (
+        idClient ID NOT NULL,
+        prénom Nom NOT NULL,
+        nom Nom NOT NULL,
+        téléphone Telephone NOT NULL,
+        courriel Courriel NOT NULL,
+        CONSTRAINT Client_key PRIMARY KEY (idclient)
+    );
+
+CREATE TABLE Adresse
+    (
+        Type_adresse TypeAdresse NOT NULL,
+        idClient ID NOT NULL,
+        adresse Adresse NOT NULL,
+        CONSTRAINT Adresse_key PRIMARY KEY (Type_adresse, idclient),
+        CONSTRAINT Adresse_foreign FOREIGN KEY (idclient) REFERENCES Client (idclient)
+);
+
+CREATE TABLE Commande
+    (
+        idCommande ID NOT NULL,
+        idClient ID NOT NULL,
+        prix Prix NOT NULL,
+        CONSTRAINT Commande_key PRIMARY KEY (idCommande),
+        CONSTRAINT Commande_Foreign FOREIGN KEY (idClient) REFERENCES Client (idClient)
+);
+
+CREATE TABLE Paiment
+    (
+        idCommande ID NOT NULL,
+        numéro SMALLINT GENERATED ALWAYS AS IDENTITY,
+        montant Prix NOT NULL,
+        CONSTRAINT Paiment_key PRIMARY KEY (idCommande, numéro),
+        CONSTRAINT Paiment_foreign FOREIGN KEY (idCommande) REFERENCES Commande (idCommande)
+);
+
+CREATE TABLE Transporteur
+    (
+        idTransporteur ID NOT NULL,
+        nom Nom NOT NULL,
+        courriel Courriel NOT NULL,
+        localisation Adresse NOT NULL,
+        volume Volume NOT NULL,
+        CONSTRAINT Transporteur_key PRIMARY KEY (idTransporteur)
+);
+
+CREATE TABLE Livraison
+    (
+        idLivraison ID NOT NULL,
+        idCommande ID NOT NULL,
+        idTransporteur ID NOT NULL,
+        adresse Adresse NOT NULL,
+        contenuLivraison ID NOT NULL,
+        date DATE NOT NULL,
+        CONSTRAINT Livraison_key PRIMARY KEY (idLivraison),
+        CONSTRAINT Livraison_foreign0 FOREIGN KEY (idCommande) REFERENCES Commande (idCommande),
+        CONSTRAINT Livraison_foreign1 FOREIGN KEY (idTransporteur) REFERENCES Transporteur (idTransporteur),
+        CONSTRAINT Livraison_foreign2 FOREIGN KEY (contenuLivraison) REFERENCES Produit (idProduit)
+);
+
+CREATE TABLE Produit
+    (
+        idProduit ID NOT NULL,
+        nom Nom NOT NULL,
+        prix Prix NOT NULL,
+        CONSTRAINT Produit_key PRIMARY KEY (idProduit)
+);
+
+CREATE TABLE Entrepôt
+    (
+        idEntrepot ID NOT NULL,
+        adresse Adresse NOT NULL,
+        CONSTRAINT Entrepôt_key PRIMARY KEY (idEntrepot)
+);
+
+CREATE TABLE Contenu_Entrepôt
+    (
+        idProduit ID NOT NULL,
+        idEntrepot ID NOT NULL,
+        quantité SMALLINT NOT NULL,
+        seuilMinimal SMALLINT NOT NULL,
+        CONSTRAINT Contenu_key PRIMARY KEY (idProduit, idEntrepot),
+        CONSTRAINT Contenu_foreign0 FOREIGN KEY (idProduit) REFERENCES Produit (idProduit),
+        CONSTRAINT Contenu_foreign1 FOREIGN KEY (idEntrepot) REFERENCES Entrepôt (idEntrepot)
+);
+
+CREATE TABLE Produit_Physique
+    (
+        idProduit ID NOT NULL,
+        volume Volume NOT NULL,
+        poid Poid NOT NULL,
+        CONSTRAINT Physique_key PRIMARY KEY (idProduit),
+        CONSTRAINT Physique_foreign FOREIGN KEY (idProduit) REFERENCES Produit (idProduit)
+);
+
+CREATE TABLE Produit_Virtuel
+(
+    idProduit ID NOT NULL,
+    url URL NOT NULL,
+    CONSTRAINT Physique_key PRIMARY KEY (idProduit),
+    CONSTRAINT Physique_foreign FOREIGN KEY (idProduit) REFERENCES Produit (idProduit)
+);
