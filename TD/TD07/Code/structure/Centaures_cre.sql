@@ -43,3 +43,15 @@ CREATE DOMAIN TypeAdresse
         CHECK (
             VALUE = 'Principale' OR VALUE = 'Secondaire' OR VALUE = 'Travail'
             );
+
+CREATE DOMAIN Nom
+    VARCHAR(64)
+    CONSTRAINT Nom_Inv
+        CHECK ( VALUE != '' );
+
+CREATE DOMAIN Telephone
+    CHAR(10)
+    CONSTRAINT Telephone_Inv
+        CHECK (
+            VALUE SIMILAR TO '[0-9]{10}'
+            );
