@@ -1,0 +1,3 @@
+DROP SCHEMA IF EXISTS "Centaures" CASCADE ;
+CREATE SCHEMA "Centaures" ;
+SET SCHEMA 'Centaures' ;
