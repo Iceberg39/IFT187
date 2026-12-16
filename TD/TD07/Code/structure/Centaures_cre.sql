@@ -7,7 +7,7 @@ CREATE DOMAIN Courriel
             VALUE SIMILAR TO '[A-Za-z0-9]+(\.[A-Za-z0-9]+)*@[A-Za-z0-9]+(\.[A-Za-z0-9]+)*'
             );
 
-CREATE DOMAIN Adresse
+CREATE DOMAIN Localisation
     VARCHAR(512)
     CONSTRAINT Adresse_Inv
                 /*Format adresse: numéro nom-de-rue, Ville, Code postal */
@@ -77,7 +77,7 @@ CREATE TABLE Adresse
     (
         Type_adresse TypeAdresse NOT NULL,
         idClient ID NOT NULL,
-        adresse Adresse NOT NULL,
+        adresse Localisation NOT NULL,
         CONSTRAINT Adresse_key PRIMARY KEY (Type_adresse, idclient),
         CONSTRAINT Adresse_foreign FOREIGN KEY (idclient) REFERENCES Client (idclient)
 );
@@ -105,9 +105,17 @@ CREATE TABLE Transporteur
         idTransporteur ID NOT NULL,
         nom Nom NOT NULL,
         courriel Courriel NOT NULL,
-        localisation Adresse NOT NULL,
+        localisation Localisation NOT NULL,
         volume Volume NOT NULL,
         CONSTRAINT Transporteur_key PRIMARY KEY (idTransporteur)
+);
+
+CREATE TABLE Produit
+(
+    idProduit ID NOT NULL,
+    nom Nom NOT NULL,
+    prix Prix NOT NULL,
+    CONSTRAINT Produit_key PRIMARY KEY (idProduit)
 );
 
 CREATE TABLE Livraison
@@ -115,7 +123,7 @@ CREATE TABLE Livraison
         idLivraison ID NOT NULL,
         idCommande ID NOT NULL,
         idTransporteur ID NOT NULL,
-        adresse Adresse NOT NULL,
+        adresse Localisation NOT NULL,
         contenuLivraison ID NOT NULL,
         date DATE NOT NULL,
         CONSTRAINT Livraison_key PRIMARY KEY (idLivraison),
@@ -124,18 +132,10 @@ CREATE TABLE Livraison
         CONSTRAINT Livraison_foreign2 FOREIGN KEY (contenuLivraison) REFERENCES Produit (idProduit)
 );
 
-CREATE TABLE Produit
-    (
-        idProduit ID NOT NULL,
-        nom Nom NOT NULL,
-        prix Prix NOT NULL,
-        CONSTRAINT Produit_key PRIMARY KEY (idProduit)
-);
-
 CREATE TABLE Entrepôt
     (
         idEntrepot ID NOT NULL,
-        adresse Adresse NOT NULL,
+        adresse Localisation NOT NULL,
         CONSTRAINT Entrepôt_key PRIMARY KEY (idEntrepot)
 );
 
@@ -163,15 +163,15 @@ CREATE TABLE Produit_Virtuel
 (
     idProduit ID NOT NULL,
     url URL NOT NULL,
-    CONSTRAINT Physique_key PRIMARY KEY (idProduit),
-    CONSTRAINT Physique_foreign FOREIGN KEY (idProduit) REFERENCES Produit (idProduit)
+    CONSTRAINT Virtuel_key PRIMARY KEY (idProduit),
+    CONSTRAINT Virtuel_foreign FOREIGN KEY (idProduit) REFERENCES Produit (idProduit)
 );
 
 CREATE TABLE Contenu_Commande
     (
         idCommande ID NOT NULL,
         idProduit ID NOT NULL,
-        CONSTRAINT Contenu_key PRIMARY KEY (idCommande),
-        CONSTRAINT Contenu_foreign0 FOREIGN KEY (idCommande) REFERENCES Commande (idCommande),
-        CONSTRAINT Contenu_foreign1 FOREIGN KEY (idProduit) REFERENCES Produit (idProduit)
+        CONSTRAINT Contenu_Commande_key PRIMARY KEY (idCommande),
+        CONSTRAINT Contenu_Comande_foreign0 FOREIGN KEY (idCommande) REFERENCES Commande (idCommande),
+        CONSTRAINT Contenu_Commande_foreign1 FOREIGN KEY (idProduit) REFERENCES Produit (idProduit)
 );
