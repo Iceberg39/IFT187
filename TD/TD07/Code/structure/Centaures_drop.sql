@@ -1,0 +1,25 @@
+SET SCHEMA 'Centaures';
+
+DROP TABLE Client CASCADE;
+
+DROP TABLE Adresse CASCADE;
+
+DROP TABLE Commande CASCADE;
+
+DROP TABLE Paiment CASCADE;
+
+DROP TABLE Transporteur CASCADE;
+
+DROP TABLE Livraison CASCADE;
+
+DROP TABLE Produit CASCADE;
+
+DROP TABLE Entrepôt CASCADE;
+
+DROP TABLE Contenu_Entrepôt CASCADE;
+
+DROP TABLE Produit_Physique CASCADE;
+
+DROP TABLE Produit_Virtuel CASCADE;
+
+DROP TABLE Contenu_Commande CASCADE;
