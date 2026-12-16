@@ -166,3 +166,12 @@ CREATE TABLE Produit_Virtuel
     CONSTRAINT Physique_key PRIMARY KEY (idProduit),
     CONSTRAINT Physique_foreign FOREIGN KEY (idProduit) REFERENCES Produit (idProduit)
 );
+
+CREATE TABLE Contenu_Commande
+    (
+        idCommande ID NOT NULL,
+        idProduit ID NOT NULL,
+        CONSTRAINT Contenu_key PRIMARY KEY (idCommande),
+        CONSTRAINT Contenu_foreign0 FOREIGN KEY (idCommande) REFERENCES Commande (idCommande),
+        CONSTRAINT Contenu_foreign1 FOREIGN KEY (idProduit) REFERENCES Produit (idProduit)
+);
