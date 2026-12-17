@@ -60,7 +60,7 @@ CREATE DOMAIN ID
     CHAR(7)
     CONSTRAINT ID_Inv
         CHECK (
-            VALUE SIMILAR TO '[CPTLE][0-9]{6}'
+            VALUE SIMILAR TO '[CPTLEM][0-9]{6}' -- Clients Produit Transporteur Livraison Entrepôt coMmande
             );
 
 CREATE TABLE Client
