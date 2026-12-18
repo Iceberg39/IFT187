@@ -63,6 +63,11 @@ CREATE DOMAIN ID
             VALUE SIMILAR TO '[CPTLEM][0-9]{6}' -- Clients Produit Transporteur Livraison Entrepôt coMmande
             );
 
+CREATE DOMAIN Eval
+    NUMERIC(1, 0)
+    CONSTRAINT Eval_Inv
+        CHECK ( VALUE < 6 );
+
 CREATE TABLE Client
     (
         idClient ID NOT NULL,
@@ -176,4 +181,14 @@ CREATE TABLE Contenu_Commande
         CONSTRAINT Contenu_Commande_key PRIMARY KEY (idCommande, numéroItem),
         CONSTRAINT Contenu_Comande_foreign0 FOREIGN KEY (idCommande) REFERENCES Commande (idCommande),
         CONSTRAINT Contenu_Commande_foreign1 FOREIGN KEY (idProduit) REFERENCES Produit (idProduit)
+);
+
+CREATE TABLE Evaluation
+    (
+        idClient ID NOT NULL,
+        idProduit ID NOT NULL,
+        evaluation Eval NOT NULL,
+        CONSTRAINT Evaluation_key PRIMARY KEY (idClient, idProduit),
+        CONSTRAINT Evaluation_foreign0 FOREIGN KEY (idClient) REFERENCES Client (idclient),
+        CONSTRAINT Evaluation_foreign1 FOREIGN KEY (idProduit) REFERENCES Produit (idproduit)
 );
