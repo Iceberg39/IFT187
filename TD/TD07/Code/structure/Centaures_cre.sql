@@ -121,12 +121,13 @@ CREATE TABLE Produit
 CREATE TABLE Livraison
     (
         idLivraison ID NOT NULL,
+        numéroItem SMALLINT GENERATED ALWAYS AS IDENTITY,
         idCommande ID NOT NULL,
         idTransporteur ID NOT NULL,
         adresse Localisation NOT NULL,
         contenuLivraison ID NOT NULL,
         date DATE NOT NULL,
-        CONSTRAINT Livraison_key PRIMARY KEY (idLivraison),
+        CONSTRAINT Livraison_key PRIMARY KEY (idLivraison, numéroItem),
         CONSTRAINT Livraison_foreign0 FOREIGN KEY (idCommande) REFERENCES Commande (idCommande),
         CONSTRAINT Livraison_foreign1 FOREIGN KEY (idTransporteur) REFERENCES Transporteur (idTransporteur),
         CONSTRAINT Livraison_foreign2 FOREIGN KEY (contenuLivraison) REFERENCES Produit (idProduit)
@@ -170,8 +171,9 @@ CREATE TABLE Produit_Virtuel
 CREATE TABLE Contenu_Commande
     (
         idCommande ID NOT NULL,
+        numéroItem SMALLINT GENERATED ALWAYS AS IDENTITY,
         idProduit ID NOT NULL,
-        CONSTRAINT Contenu_Commande_key PRIMARY KEY (idCommande),
+        CONSTRAINT Contenu_Commande_key PRIMARY KEY (idCommande, numéroItem),
         CONSTRAINT Contenu_Comande_foreign0 FOREIGN KEY (idCommande) REFERENCES Commande (idCommande),
         CONSTRAINT Contenu_Commande_foreign1 FOREIGN KEY (idProduit) REFERENCES Produit (idProduit)
 );
