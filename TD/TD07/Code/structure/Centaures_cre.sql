@@ -56,13 +56,6 @@ CREATE DOMAIN Telephone
             VALUE SIMILAR TO '[0-9]{10}'
             );
 
-CREATE DOMAIN ID
-    CHAR(7)
-    CONSTRAINT ID_Inv
-        CHECK (
-            VALUE SIMILAR TO '[CPTLEM][0-9]{6}' -- Clients Produit Transporteur Livraison Entrepôt coMmande
-            );
-
 CREATE DOMAIN Eval
     NUMERIC(1, 0)
     CONSTRAINT Eval_Inv
@@ -70,7 +63,7 @@ CREATE DOMAIN Eval
 
 CREATE TABLE Client
     (
-        idClient ID NOT NULL,
+        idClient SMALLINT GENERATED ALWAYS AS IDENTITY,
         prénom Nom NOT NULL,
         nom Nom NOT NULL,
         téléphone Telephone NOT NULL,
@@ -81,7 +74,7 @@ CREATE TABLE Client
 CREATE TABLE Adresse
     (
         Type_adresse TypeAdresse NOT NULL,
-        idClient ID NOT NULL,
+        idClient SMALLINT NOT NULL,
         adresse Localisation NOT NULL,
         CONSTRAINT Adresse_key PRIMARY KEY (Type_adresse, idclient),
         CONSTRAINT Adresse_foreign FOREIGN KEY (idclient) REFERENCES Client (idclient)
@@ -89,8 +82,8 @@ CREATE TABLE Adresse
 
 CREATE TABLE Commande
     (
-        idCommande ID NOT NULL,
-        idClient ID NOT NULL,
+        idCommande SMALLINT GENERATED ALWAYS AS IDENTITY,
+        idClient SMALLINT NOT NULL,
         prix Prix NOT NULL,
         CONSTRAINT Commande_key PRIMARY KEY (idCommande),
         CONSTRAINT Commande_Foreign FOREIGN KEY (idClient) REFERENCES Client (idClient)
@@ -98,7 +91,7 @@ CREATE TABLE Commande
 
 CREATE TABLE Paiment
     (
-        idCommande ID NOT NULL,
+        idCommande SMALLINT NOT NULL,
         numéro SMALLINT GENERATED ALWAYS AS IDENTITY,
         montant Prix NOT NULL,
         CONSTRAINT Paiment_key PRIMARY KEY (idCommande, numéro),
@@ -107,7 +100,7 @@ CREATE TABLE Paiment
 
 CREATE TABLE Transporteur
     (
-        idTransporteur ID NOT NULL,
+        idTransporteur SMALLINT GENERATED ALWAYS AS IDENTITY,
         nom Nom NOT NULL,
         courriel Courriel NOT NULL,
         localisation Localisation NOT NULL,
@@ -117,7 +110,7 @@ CREATE TABLE Transporteur
 
 CREATE TABLE Produit
 (
-    idProduit ID NOT NULL,
+    idProduit SMALLINT GENERATED ALWAYS AS IDENTITY,
     nom Nom NOT NULL,
     prix Prix NOT NULL,
     CONSTRAINT Produit_key PRIMARY KEY (idProduit)
@@ -125,30 +118,37 @@ CREATE TABLE Produit
 
 CREATE TABLE Livraison
     (
-        idLivraison ID NOT NULL,
-        numéroItem SMALLINT GENERATED ALWAYS AS IDENTITY,
-        idCommande ID NOT NULL,
-        idTransporteur ID NOT NULL,
+        idLivraison SMALLINT GENERATED ALWAYS AS IDENTITY,
+        idCommande SMALLINT NOT NULL,
+        idTransporteur SMALLINT NOT NULL,
         adresse Localisation NOT NULL,
-        contenuLivraison ID NOT NULL,
         date DATE NOT NULL,
-        CONSTRAINT Livraison_key PRIMARY KEY (idLivraison, numéroItem),
+        CONSTRAINT Livraison_key PRIMARY KEY (idLivraison),
         CONSTRAINT Livraison_foreign0 FOREIGN KEY (idCommande) REFERENCES Commande (idCommande),
-        CONSTRAINT Livraison_foreign1 FOREIGN KEY (idTransporteur) REFERENCES Transporteur (idTransporteur),
-        CONSTRAINT Livraison_foreign2 FOREIGN KEY (contenuLivraison) REFERENCES Produit (idProduit)
+        CONSTRAINT Livraison_foreign1 FOREIGN KEY (idTransporteur) REFERENCES Transporteur (idTransporteur)
+);
+
+CREATE TABLE Contenu_livraison
+    (
+        idLivraison SMALLINT NOT NULL,
+        numéroItem SMALLINT GENERATED ALWAYS AS IDENTITY,
+        idProduit SMALLINT NOT NULL,
+        CONSTRAINT Contenu_livraison_key PRIMARY KEY (idLivraison, numéroItem),
+        CONSTRAINT Contenu_livraison_foreign0 FOREIGN KEY (idLivraison) REFERENCES Livraison (idLivraison),
+        CONSTRAINT Contenu_livraison_foreign1 FOREIGN KEY (idProduit) REFERENCES Produit (idProduit)
 );
 
 CREATE TABLE Entrepôt
     (
-        idEntrepot ID NOT NULL,
+        idEntrepot SMALLINT GENERATED ALWAYS AS IDENTITY,
         adresse Localisation NOT NULL,
         CONSTRAINT Entrepôt_key PRIMARY KEY (idEntrepot)
 );
 
 CREATE TABLE Contenu_Entrepôt
     (
-        idProduit ID NOT NULL,
-        idEntrepot ID NOT NULL,
+        idProduit SMALLINT NOT NULL,
+        idEntrepot SMALLINT NOT NULL,
         quantité SMALLINT NOT NULL,
         seuilMinimal SMALLINT NOT NULL,
         CONSTRAINT Contenu_key PRIMARY KEY (idProduit, idEntrepot),
@@ -158,7 +158,7 @@ CREATE TABLE Contenu_Entrepôt
 
 CREATE TABLE Produit_Physique
     (
-        idProduit ID NOT NULL,
+        idProduit SMALLINT NOT NULL,
         volume Volume NOT NULL,
         poid Poid NOT NULL,
         CONSTRAINT Physique_key PRIMARY KEY (idProduit),
@@ -167,7 +167,7 @@ CREATE TABLE Produit_Physique
 
 CREATE TABLE Produit_Virtuel
 (
-    idProduit ID NOT NULL,
+    idProduit SMALLINT NOT NULL,
     url URL NOT NULL,
     CONSTRAINT Virtuel_key PRIMARY KEY (idProduit),
     CONSTRAINT Virtuel_foreign FOREIGN KEY (idProduit) REFERENCES Produit (idProduit)
@@ -175,9 +175,9 @@ CREATE TABLE Produit_Virtuel
 
 CREATE TABLE Contenu_Commande
     (
-        idCommande ID NOT NULL,
+        idCommande SMALLINT NOT NULL,
         numéroItem SMALLINT GENERATED ALWAYS AS IDENTITY,
-        idProduit ID NOT NULL,
+        idProduit SMALLINT NOT NULL,
         CONSTRAINT Contenu_Commande_key PRIMARY KEY (idCommande, numéroItem),
         CONSTRAINT Contenu_Comande_foreign0 FOREIGN KEY (idCommande) REFERENCES Commande (idCommande),
         CONSTRAINT Contenu_Commande_foreign1 FOREIGN KEY (idProduit) REFERENCES Produit (idProduit)
@@ -185,8 +185,8 @@ CREATE TABLE Contenu_Commande
 
 CREATE TABLE Evaluation
     (
-        idClient ID NOT NULL,
-        idProduit ID NOT NULL,
+        idClient SMALLINT NOT NULL,
+        idProduit SMALLINT NOT NULL,
         evaluation Eval NOT NULL,
         CONSTRAINT Evaluation_key PRIMARY KEY (idClient, idProduit),
         CONSTRAINT Evaluation_foreign0 FOREIGN KEY (idClient) REFERENCES Client (idclient),
