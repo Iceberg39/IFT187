@@ -3,23 +3,11 @@ SET SCHEMA 'Centaures';
 CREATE OR REPLACE PROCEDURE livrer(arg_produit SMALLINT, arg_commande SMALLINT)
 LANGUAGE sql AS
     $$
-    WITH nombre_livre AS (
-        SELECT count(idlivraison) AS nombre_livraison
-        FROM livraison
-        JOIN contenu_livraison USING (idlivraison)
-        WHERE idcommande = arg_commande AND idproduit = arg_commande
-    ),
-    nombre_commande AS (
-        SELECT count(numéroitem) AS nombre_commande
-        FROM contenu_commande
-        WHERE idcommande = arg_commande AND idproduit = arg_produit
-    ),
-    livrable AS (
+    WITH livrable AS (
         SELECT CASE
-            WHEN nombre_commande.nombre_commande - nombre_livre.nombre_livraison = 0 THEN FALSE
+            WHEN restant_livrer(arg_produit, arg_commande) = 0 THEN FALSE
             ELSE TRUE
             END AS livrable
-        FROM nombre_commande, nombre_livre
     ),
     client AS (
         SELECT idClient, idcommande
@@ -28,15 +16,15 @@ LANGUAGE sql AS
         WHERE idcommande = arg_commande
     ),
     livraison_utilise AS (
-        SELECT idLivraison
+        SELECT idLivraison, livraison.idcommande
         FROM livraison, client
         JOIN commande USING (idcommande)
         WHERE commande.idcommande = client.idclient
         ORDER BY idlivraison DESC
         LIMIT 1
     )
-    INSERT INTO contenu_livraison (idlivraison, idproduit)
-    SELECT idlivraison, arg_produit
+    INSERT INTO contenu_livraison (idlivraison, idproduit, idcommande)
+    SELECT idlivraison, arg_produit, idcommande
     FROM livraison_utilise, livrable
     WHERE livrable.livrable = TRUE
     $$;

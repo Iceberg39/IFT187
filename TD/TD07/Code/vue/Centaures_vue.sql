@@ -13,7 +13,8 @@ CREATE VIEW detail_livraison AS
     SELECT idlivraison, client.prénom, transporteur.nom AS transporteur_nom, produit.nom AS Produit_nom, count(numéroitem)
     FROM livraison
     JOIN commande USING (idcommande)
+    JOIN contenu_livraison USING (idlivraison)
     JOIN client USING (idclient)
     JOIN transporteur USING (idtransporteur)
-    JOIN produit ON (idproduit) = (contenulivraison)
+    JOIN produit USING (idproduit)
     GROUP BY idlivraison, client.prénom, produit.nom, transporteur.nom;
