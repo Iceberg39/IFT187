@@ -59,7 +59,7 @@ CREATE DOMAIN Telephone
 CREATE DOMAIN Eval
     NUMERIC(1, 0)
     CONSTRAINT Eval_Inv
-        CHECK ( VALUE < 6 );
+        CHECK ( VALUE < 6 AND VALUE >= 0);
 
 CREATE TABLE Client
     (
