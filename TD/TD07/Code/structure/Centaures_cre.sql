@@ -133,9 +133,11 @@ CREATE TABLE Contenu_livraison
         idLivraison SMALLINT NOT NULL,
         numéroItem SMALLINT GENERATED ALWAYS AS IDENTITY,
         idProduit SMALLINT NOT NULL,
+        idCommande SMALLINT NOT NULL,
         CONSTRAINT Contenu_livraison_key PRIMARY KEY (idLivraison, numéroItem),
         CONSTRAINT Contenu_livraison_foreign0 FOREIGN KEY (idLivraison) REFERENCES Livraison (idLivraison),
-        CONSTRAINT Contenu_livraison_foreign1 FOREIGN KEY (idProduit) REFERENCES Produit (idProduit)
+        CONSTRAINT Contenu_livraison_foreign1 FOREIGN KEY (idProduit) REFERENCES Produit (idProduit),
+        CONSTRAINT Contenu_livraison_foreign2 FOREIGN KEY (idCommande) REFERENCES Commande (idcommande)
 );
 
 CREATE TABLE Entrepôt

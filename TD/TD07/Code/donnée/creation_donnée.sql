@@ -80,10 +80,10 @@ INSERT INTO livraison VALUES
                           (DEFAULT, 3, 4, '4321 Nolip, SaintHyacinthe, J3T 6F7', CURRENT_DATE);
 
 INSERT INTO contenu_livraison VALUES
-                                  (1, DEFAULT, 1),
-                                  (2, DEFAULT, 4),
-                                  (2, DEFAULT, 7),
-                                  (3, DEFAULT, 4);
+                                  (1, DEFAULT, 1, 1),
+                                  (2, DEFAULT, 4, 2),
+                                  (2, DEFAULT, 7, 2),
+                                  (3, DEFAULT, 4, 3);
 
 -- Les entrepôts
 INSERT INTO entrepôt VALUES
