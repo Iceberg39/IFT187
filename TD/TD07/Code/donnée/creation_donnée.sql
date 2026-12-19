@@ -117,3 +117,11 @@ INSERT INTO produit_virtuel VALUES
                                 (2, 'www.centaures.com/produit/hwjkaawd41w53a51s'),
                                 (3, 'www.centaures.com/produit/451w8a6dsaaw5dft15h3'),
                                 (5, 'www.centaures.com/produit/4z5t6hj45g6xfkj4');
+
+-- Les évaluations
+INSERT INTO evaluation VALUES
+                           (1, 1, 0),
+                           (2, 4, 4),
+                           (2, 7, 5),
+                           (3, 2, 2),
+                           (3, 6, 1);
